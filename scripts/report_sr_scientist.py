@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 
 from dlens.sr_selection import rank_runs, ranking_details
@@ -297,8 +298,12 @@ def main() -> None:
     parser.add_argument("run_json", type=Path)
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
-    report = render(json.loads(args.run_json.read_text()))
     out = args.out or args.run_json.with_name("SR_EXPERIMENT_REPORT.md")
+    if out.resolve() == args.run_json.resolve() or (
+        out.exists() and os.path.samefile(out, args.run_json)
+    ):
+        parser.error(f"Output path {out} must differ from input run JSON {args.run_json}.")
+    report = render(json.loads(args.run_json.read_text()))
     out.write_text(report, encoding="utf-8")
     print(out)
 
